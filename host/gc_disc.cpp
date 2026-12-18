@@ -202,12 +202,13 @@ bool Disc::write_boot_info(uint8_t* ram, uint32_t ram_size, uint32_t aram_size, 
             error = "disc FST does not fit";
             return false;
         }
-        // As this disc's apploader (built Sep 16 2003) leaves them, read from the
-        // reference's low memory: the FST at the top of RAM (room for the stated
-        // maximum, 32-byte aligned), bi2 (the 0x2000 bytes at disc 0x440) just
-        // below it, and ArenaHi 12 bytes lower than the FST's own rule gives
-        // (the game reports "Arena : ... - 0x817f47a0"). Apploaders differ:
-        // Super Mario Sunshine's (2002) ends the arena at the FST.
+        // The FST at the top of RAM (room for the stated maximum, 32-byte
+        // aligned), bi2 (the 0x2000 bytes at disc 0x440) just below it, ArenaHi
+        // 12 bytes lower than the FST's rule gives, as Harvest Moon's apploader
+        // (Sep 16 2003) leaves them. This disc's apploader (Apr 10 2002) gives
+        // the same value here: its FST maximum 0x1130 puts both rules at
+        // 0x817feec0, what the game reports on the reference ("Arena :
+        // 0x80295c80 - 0x817feec0").
         fst_addr = (0x80000000u + ram_size - fst_max) & ~31u;
         arena_hi = (0x80000000u + ram_size - 12u - fst_max) & ~31u;
         std::memcpy(ram + (fst_addr - 0x80000000u), b + fst_offset, fst_size);
