@@ -1,0 +1,7 @@
+# Battle-effect REL modules the game links, by the address it links them at (read from guest RAM at the
+# host stop that named them): module, base, archive.
+181	0x8035DC80	effect/b_module.mrg
+205	0x80365C80	effect/b_module.mrg
+99	0x8036DC80	effect/b_module.mrg
+12	0x80375C80	effect/z_module.mrg
+95	0x8037DC80	effect/b_module.mrg

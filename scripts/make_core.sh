@@ -35,10 +35,10 @@ if [ -z "${NIMBUS_LIFTER:-}" ] && [ "$(git -C "$LIFTER" rev-parse HEAD)" != "$KI
 fi
 "$LIFTER/nimbus-lift" --verify >/dev/null
 cp "$REPO_ROOT"/lift/*.json "$WORK/"
-# The battle-effect modules: effect/b_module.mrg packs 187 REL modules (ids 51-239, one per 32 KiB slot), and
-# the game links the one a monster's attack needs at FBK_REL_BASE. Each is lifted for that address into the same
-# core (prefix mNNN_); $WORK/rel-images.txt lists them for scripts/run.sh (--rel-image ID:BASE:BSS:PREFIX).
-python3 -I "$REPO_ROOT/scripts/rel_modules.py" "$DISC" "$WORK" "${FBK_REL_BASE:-0x8036DC80}"
+# The battle-effect modules (effect/b_module.mrg, z_module.mrg): a battle links one per fighter, each in its own
+# 32 KiB heap slot. Every (module, address) pair in lift/rel-slots.tsv is lifted into the same core (prefix
+# mNNN_AAAAAAAA_); $WORK/rel-images.txt lists them for scripts/run.sh (--rel-image ID:BASE:BSS:PREFIX).
+python3 -I "$REPO_ROOT/scripts/rel_modules.py" "$DISC" "$WORK" "$REPO_ROOT/lift/rel-slots.tsv"
 OUT="$WORK/ppc"
 if [ -e "$OUT" ]; then
   echo "make_core: $OUT already exists; remove it (or set FBK_WORK) to relift" >&2
