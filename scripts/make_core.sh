@@ -37,7 +37,7 @@ fi
 cp "$REPO_ROOT"/lift/*.json "$WORK/"
 # The battle-effect modules (effect/b_module.mrg, z_module.mrg): a battle links one per fighter, each in its own
 # 32 KiB heap slot. Every (module, address) pair in lift/rel-slots.tsv is lifted into the same core (prefix
-# mNNN_AAAAAAAA_); $WORK/rel-images.txt lists them for scripts/run.sh (--rel-image ID:BASE:BSS:PREFIX).
+# mNNNaAAAAAAAA_); $WORK/rel-images.txt lists them for scripts/run.sh (--rel-image ID:BASE:BSS:PREFIX).
 python3 -I "$REPO_ROOT/scripts/rel_modules.py" "$DISC" "$WORK" "$REPO_ROOT/lift/rel-slots.tsv"
 OUT="$WORK/ppc"
 if [ -e "$OUT" ]; then

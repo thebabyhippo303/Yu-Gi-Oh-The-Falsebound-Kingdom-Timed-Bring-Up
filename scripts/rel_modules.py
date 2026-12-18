@@ -7,8 +7,8 @@ effect/b_module.mrg and effect/z_module.mrg pack the game's battle-effect module
 32 KiB slot of the heap (0x8035DC80, 0x80365C80, ...), so a module's address depends on the slot it lands in.
 SLOTS (lift/rel-slots.tsv) lists the (module, address, archive) pairs the game has been seen to link; the host
 stops and names any other. Each pair is written to WORK/rel/mNNN.rel with its own lift profile
-WORK/rel-mNNN-AAAAAAAA-profile.json (a module with BSS gets it right after its file, rounded to 32 bytes), added
-to WORK/lift-profile.json as an image (prefix mNNN_AAAAAAAA_), and listed in WORK/rel-images.txt as
+WORK/rel-mNNNaAAAAAAAA-profile.json (a module with BSS gets it right after its file, rounded to 32 bytes), added
+to WORK/lift-profile.json as an image (prefix mNNNaAAAAAAAA_), and listed in WORK/rel-images.txt as
 ID:BASE:BSS:PREFIX for the host. Everything is written to WORK, nothing to the repository.
 """
 import json, struct, sys
@@ -59,7 +59,7 @@ for line in open(slots):
     opts = {"rel_base": "0x%08X" % base, "gx_profile": "dgx-rel.json"}
     if bss:
         opts["rel_bss"] = "0x%08X" % bss
-    tag = f"m{mid:03d}_{base:08X}"
+    tag = f"m{mid:03d}a{base:08x}"   # the lifter: lowercase letters and digits, then _
     prof = f"rel-{tag}-profile.json"
     json.dump({"schema": 1, "target": "gc", "id": "F%05X" % (((mid & 0xFF) << 12) | ((base >> 15) & 0xFFF)),
                "options": opts}, open(work / prof, "w"), indent=1)
