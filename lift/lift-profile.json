@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "target": "gc",
+  "id": "GYFEA4",
+  "options": {
+    "gx_profile": "dgx.json"
+  }
+}

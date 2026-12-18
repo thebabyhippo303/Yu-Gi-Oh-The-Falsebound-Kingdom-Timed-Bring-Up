@@ -1,0 +1,17 @@
+{
+ "symbols": "/home/charles-ruble/Documents/NimbusLive/HarvestMoon-AWL/work/intake/symbols.named.txt",
+ "GXLoadPosMtxImm": "801D2668",
+ "GXLoadTexMtxImm": "801D273C",
+ "GXLoadNrmMtxImm": "801D26B8",
+ "GXBegin": "801CE2CC",
+ "GXBegin_sth": "801CE378",
+ "gxdata": [
+  2,
+  -24392
+ ],
+ "layout_checked": [],
+ "gx_lib": [
+  "801CB1C4",
+  "801D3338"
+ ]
+}
