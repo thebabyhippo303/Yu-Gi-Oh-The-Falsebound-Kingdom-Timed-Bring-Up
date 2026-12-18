@@ -1,0 +1,17 @@
+{
+ "symbols": "/home/charles-ruble/Documents/NimbusLive/Yugioh-FBK/work/intake/symbols.named.txt",
+ "GXBegin": "8004D468",
+ "GXBegin_sth": "8004D538",
+ "GXBegin_count_reg": 31,
+ "gxdata": [
+  13,
+  -32616
+ ],
+ "natives": "skipped (the Sagas matrix-load natives; not used by the Nimbus Lifter)",
+ "layout_checked": [],
+ "gx_lib": [
+  "8004A9BC",
+  "80052168"
+ ],
+ "GXBegin_external": true
+}

@@ -52,6 +52,9 @@ fi
 [ -n "${EOP_LIB:-}" ] && [ -f "$EOP_LIB" ] || { echo "run: Eye of Providence is required: run scripts/setup.sh or set EOP_LIB" >&2; exit 1; }
 
 # (no --idle yet: this game's idle loop is found from a profile, then named here)
-exec "$HOST" --core "$CORE" \
+# --rel-image: every battle-effect module at the address the game links it (written by make_core.sh)
+REL_IMAGES=()
+[ -f "$WORK/rel-images.txt" ] && while read -r spec; do REL_IMAGES+=(--rel-image "$spec"); done < "$WORK/rel-images.txt"
+exec "$HOST" --core "$CORE" "${REL_IMAGES[@]}" \
   --disc "$DISC" --eop "$EOP_LIB" \
   --eop-dir "$WORK/eop" --save-dir "$WORK/saves" "$@"
