@@ -18,10 +18,10 @@
 - 17:34 **first boot**: the opening movie, the title, New Game, Story, the hero
   (Yugi), the story scenes, the Team Maker, the War Campaign map. Sound
   microcode recognised as AX. 30 fps, 100% speed
-  (`docs/screenshots/02-opening-movie.png`).
+  .
 - 17:43 saving works (`SAVE SUCCESSFUL`, `GYFEA4-A.raw`); later
   `LOAD SUCCESSFUL` from the title.
-- 17:46 **first battle starts** (`docs/screenshots/10-battle-start.png`): Yugi's
+- 17:46 **first battle starts** : Yugi's
   team (three monsters) against the wolf, forest arena.
 - 17:46 first loud stop at the first attack: REL module 99 linked at
   `0x8036DC80` has no lifted core. The battle-effect code lives in
@@ -35,8 +35,21 @@
   Guardian's Faerie Blade Slash and the wolf's Wild Sonic Storm all run
   natively from the lifted modules; the results screen (experience for Yugi
   and his three monsters), then back to the field map with the team awaiting
-  orders (`docs/screenshots/12-critical.png`,
-  `docs/screenshots/15-victory.png`). No loud stop.
+  orders No loud stop. This
+  run was started straight from the host, on a local development build of
+  Eye of Providence (HEAD `ffd4dc9`, not a release).
+- 18:37 won again from the launcher (**PLAY**; `fbk-gc` a child of the
+  launcher), still on the development renderer.
+- 18:49 won again from the launcher on the **Eye of Providence 0.1.3
+  release** that `scripts/build_eop.sh` downloads (pinned SHA-256): load the
+  save, start the battle, march, beat the wolf, results, back on the field
+  map. Log `../work/logs/run-20261218-184344.log`: the five battle modules
+  loaded, no loud stop. Pictures in `README.md`.
+- 18:53 the copy-over leftovers fixed: launcher controls and tip (they were
+  Super Mario Sunshine's), its About link (Harvest Moon's), the smoke test's
+  idle loop (Sunshine's address) and battle modules, the gate's core name
+  (Beyblade's), the desktop entry's file name, two host comments.
+  `tests/smoke.sh` passes 300 fields on the 0.1.3 release.
 
 ## Open
 
@@ -44,9 +57,12 @@
   and names each (module, address) pair; add it to `lift/rel-slots.tsv` and
   relift. Lifting every module at every slot is the complete answer but slow
   with the lifter's one-image-at-a-time order (~14 s each).
-- Performance: some attack effects are CPU-bound on the laptop (Needle
-  Sprinkler's particles: 13.9 fps, 77% speed, CPU 99%); 30 fps at 100% speed
-  everywhere else.
-- Not verified: sound on the stream (AX microcode recognised, level not
-  measured), any battle but the first, the Challenge mode, the launcher, a
-  release build.
+- Performance: the performance pass is not done. Overlay readings at 2x on
+  the 0.1.3 release: 30 FPS (the game's own rate) at 100% speed, 28.8 FPS
+  at 100% during Needle Sprinkler's particles. The earlier "13.9 FPS" note
+  was one screenshot on a development renderer and is withdrawn.
+- The idle-loop skip (`--idle`) is not set: this game's idle loop has not
+  been found from a profile.
+- Not verified: the sound level (AX frames mixed, output not measured), any
+  battle but the first, the Challenge mode, a controller, a clean-clone
+  `setup.sh` run, Windows and Android.
