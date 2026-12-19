@@ -50,13 +50,17 @@ Everything in this repository is GPL-3.0-only unless a file says otherwise.
 
 ## Renderer (required, no fallback)
 
-- Eye of Providence **0.1.3** Linux release:
-  https://github.com/thebabyhippo303/eye-of-providence/releases/tag/v0.1.3,
-  tag commit `76074334d015adf675e71c48d88b4ab10e7287fc`, tarball
-  `eye-of-providence-0.1.3-linux-x86_64.tar.gz` SHA-256
-  `3f35c953c297d3f29a332acd875222a654c3ee6b074e0c0e00690be9791460c3`,
-  pinned and checked by `scripts/build_eop.sh`. The first battle won from the
-  launcher at 18:49 ran on this release, unmodified.
+- Eye of Providence **0.1.4** Linux release (pinned and checked by
+  `scripts/build_eop.sh`):
+  https://github.com/thebabyhippo303/eye-of-providence/releases/tag/v0.1.4,
+  tag commit `c0dd6c3daf0f74c8ac731071de3ef3f93c670fcd`, tarball
+  `eye-of-providence-0.1.4-linux-x86_64.tar.gz` SHA-256
+  `6c8d4ec6a961226e4a9200025a48833f2ba327dd0a6d263cfaf241ea9ca844d8`.
+  The first battle played from the launcher at 19:19 ran on it, unmodified.
+- The first battle won from the launcher at 18:49 ran on the 0.1.3 release
+  (tag commit `76074334d015adf675e71c48d88b4ab10e7287fc`, tarball SHA-256
+  `3f35c953c297d3f29a332acd875222a654c3ee6b074e0c0e00690be9791460c3`),
+  unmodified; the README's pictures come from that run.
 - The runs before 18:49 (first boot to the 18:07 and 18:37 wins) used a local
   development build of Eye of Providence (`~/eye-of-providence-public`, HEAD
   `ffd4dc9`), which is not a release.

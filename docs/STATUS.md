@@ -50,6 +50,14 @@
   idle loop (Sunshine's address) and battle modules, the gate's core name
   (Beyblade's), the desktop entry's file name, two host comments.
   `tests/smoke.sh` passes 300 fields on the 0.1.3 release.
+- 19:04 Eye of Providence 0.1.4 released (0.1.3 + TMEM preloads + the 0/0
+  light attenuation fix; made for Harvest Moon and Sunshine). Pinned here.
+- 19:19 the first battle played again from the launcher on 0.1.4 (`fbk-gc`
+  the launcher's child, `--eop` the 0.1.4 library): load, march, the battle
+  (wolf 750 -> 456 seen mid-battle), on to its end and back on the field map
+  in control. The result screen was pressed through without a picture.
+  Log `../work/logs/run-20261218-191404.log`: five battle modules loaded, no
+  loud stop.
 
 ## Open
 

@@ -24,8 +24,9 @@ from the retail disc and the open TNRP tools only.
 | ![The first battle: Yugi's three monsters against the wolf in the forest arena](docs/screenshots/battle-start.png) | ![Feral Imp's Shadow Claw, with its particles](docs/screenshots/shadow-claw.png) |
 | ![Kuriboh's Needle Sprinkler hits the wolf for 31](docs/screenshots/needle-sprinkler.png) | ![The battle won: experience for Yugi, Feral Imp, Celtic Guardian and Kuriboh](docs/screenshots/victory.png) |
 
-All pictures are from one run started with **PLAY** in the launcher, on the
-Eye of Providence **0.1.3 release** that `setup.sh` downloads, at the
+All gameplay pictures are from one run started with **PLAY** in the launcher,
+on the Eye of Providence **0.1.3 release** (18:49; `setup.sh` now downloads
+0.1.4, on which the same battle was played again at 19:19), at the
 launcher's default 2× (1280×960), played live with the keyboard on Linux.
 
 ## No game code or assets are in this repository
@@ -55,7 +56,7 @@ sudo apt-get install build-essential git cmake ninja-build clang-20 python3 pyth
 ## Quick start
 
 ```sh
-# 1. Once: download Eye of Providence 0.1.3 (checksum pinned), build the host,
+# 1. Once: download Eye of Providence 0.1.4 (checksum pinned), build the host,
 #    unpack and check your disc, lift and compile the game (all into ../work).
 scripts/setup.sh "/path/to/your/Falsebound Kingdom disc or archive"
 
@@ -78,7 +79,7 @@ library you already have.
 
 ### Launcher
 
-![The launcher: disc, Eye of Providence 0.1.3 release, host and game ready; internal resolution, full screen, vertical sync, overlay and volume](docs/screenshots/launcher.png)
+![The launcher: disc, Eye of Providence 0.1.4 release, host and game ready; internal resolution, full screen, vertical sync, overlay and volume](docs/screenshots/launcher.png)
 
 **Choose disc…** takes an ISO, NKit ISO or an archive (unpacked once into
 `../work/disc`); the cover is your disc's own banner. **Set up…** runs
@@ -99,18 +100,18 @@ launcher shows the last lines of its log (kept in `../work/logs`).
 | `X` | A: confirm, command, attack |
 | `Z` | B: cancel, back |
 | `C` / `S` | X / Y: item / info in battle |
-| `D` | Z: icon mode on the battlefield |
+| `D` | Z: save on the campaign map, icon mode on the battlefield |
 | `Q` / `W` | L / R: escape / defense in battle |
 | `I` `J` `K` `L` | C-stick: camera |
 | `T` `F` `G` `H` | D-pad |
-| `Return` | Start: open the campaign menu, start the battle, skip |
+| `Return` | Start: begin the battle on the campaign map, skip |
 | `F1` or `Esc` / `F3` / `F11` | Renderer menu / performance overlay / full screen |
 
 These are Eye of Providence's default keys (rebind them in F1 → Controls). A
 controller works as player 1 through the renderer's SDL3 input.
 
-- **Campaign map:** Start opens the menu (Assemble Team, Config, Save, Start
-  Battle). Save writes the memory card.
+- **Campaign map:** Start begins the next battle; Z saves to the memory card
+  (`SAVE SUCCESSFUL`). Load Game on the title loads it.
 - **Battlefield:** A on your fortress → Team Command → choose a team (A
   attacks) → move the cursor onto a target and A, **Move here**. B backs out
   to the map, and the teams march. Meeting an enemy team starts a battle.
@@ -118,8 +119,8 @@ controller works as player 1 through the renderer's SDL3 input.
 
 ## Status
 
-**The first battle is won natively, started from the launcher on the
-released renderer** (2026-12-18, 18:49): load the save, start the battle,
+**The first battle is won natively, started from the launcher on a
+released renderer** (2026-12-18, 18:49, Eye of Providence 0.1.3): load the save, start the battle,
 march Yugi's team on the enemy castle, beat the wolf in the forest arena,
 results screen, back on the field map in control. Before that, in the same
 day's timed run: first boot, the opening movie, title, New Game, Story,
@@ -148,8 +149,8 @@ output), a controller, a clean-clone `setup.sh` run, Windows and Android.
 **The performance pass is not done.** Nothing below is a measurement by the
 TNRP rules (sustained, uncapped, matched A/B, frame-time statistics); these
 are readings of the renderer's performance overlay during the launcher run
-above, on the laptop (Intel Core Ultra 7 155H, Arc graphics), EoP 0.1.3
-release, internal resolution 2×:
+of 18:49, on the laptop (Intel Core Ultra 7 155H, Arc graphics), EoP 0.1.3
+release, internal resolution 2× (not repeated on 0.1.4):
 
 | Scene | FPS (overlay) | Speed | Max (headroom) | CPU |
 |---|---|---|---|---|
@@ -198,7 +199,7 @@ scripts/gate.sh                               # source rules (EoP required, no F
 
 The smoke test boots headless (under `xvfb-run` when there is no display)
 with the battle modules from `../work/rel-images.txt` and fails on any loud
-stop. It passes 300 fields on the 0.1.3 release.
+stop. It passes 300 fields on the 0.1.4 release (and did on 0.1.3).
 
 ## Source layout
 
@@ -243,15 +244,23 @@ A timed bring-up, streamed live, timer from 17:24:19 CST on 2026-12-18.
 - **T+1h13m (18:37)** — Won again with **PLAY** in the launcher, still on the
   development renderer.
 - **T+1h25m (18:49)** — Won again from the launcher on the **Eye of
-  Providence 0.1.3 release** a user's setup downloads. The launcher's
+  Providence 0.1.3 release**, the one `setup.sh` downloaded then. The launcher's
   controls, About link and readiness label corrected; the smoke test,
   gate and desktop entry cleaned of names copied from the template hosts.
+- **T+1h40m (19:04)** — Eye of Providence **0.1.4** released (TMEM preloads
+  and a lighting fix for the Harvest Moon and Sunshine ports); this port
+  pinned to it.
+- **T+1h55m (19:19)** — The first battle played again from the launcher on
+  0.1.4: load, march, the battle to its end, back on the field map in
+  control; no loud stop, the five battle modules loaded.
 
 ## Changes made to Eye of Providence
 
-None. This port runs on the unmodified Eye of Providence 0.1.3 release
-(its EFB depth peek, new in 0.1.3, answers the game's `GXPeekZ` reads;
-`FBK_EFB_PEEK=0` turns it off).
+None made for this port. It runs on the unmodified Eye of Providence 0.1.4
+release. Its EFB depth peek (new in 0.1.3) answers the game's `GXPeekZ`
+reads; `FBK_EFB_PEEK=0` turns it off. 0.1.4's changes (TMEM preloads,
+lighting with 0/0 attenuation) were made for the Harvest Moon and Super
+Mario Sunshine ports.
 
 ## License and provenance
 
@@ -259,6 +268,6 @@ The host, scripts, launcher and documents are **GPL-3.0-only** (`LICENSE`).
 The vendored Hashi components keep their MIT notice
 (`third_party/hashi/LICENSE-MIT.txt`), the DejaVu font its own licence
 (`third_party/fonts/`). Nimbus Lifter (pinned Kit 07 commit), Eye of
-Providence (0.1.3 release) and the game disc are not bundled and stay under
+Providence (0.1.4 release) and the game disc are not bundled and stay under
 their own terms. Exact revisions, digests and borrowed components are in
 `PROVENANCE.md`.
