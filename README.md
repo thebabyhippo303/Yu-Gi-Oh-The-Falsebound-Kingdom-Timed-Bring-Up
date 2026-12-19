@@ -256,8 +256,8 @@ A timed bring-up, streamed live, timer from 17:24:19 CST on 2026-12-18.
 
 ## Changes made to Eye of Providence
 
-None made for this port. It runs on the unmodified Eye of Providence 0.1.5
-release (the play above was on 0.1.4; 0.1.5's one change, the CPU-written
+None made for this port. It runs on the unmodified Eye of Providence 0.1.6
+release, which setup downloads; this game was not re-run on 0.1.6 (the play above was on 0.1.4; 0.1.5's one change, the CPU-written
 XFB, was made for the movie ports, and this game's boot was checked on it
 off screen: 2,281 frames, no flashed frame). Its EFB depth peek (new in 0.1.3) answers the game's `GXPeekZ`
 reads; `FBK_EFB_PEEK=0` turns it off. 0.1.4's changes (TMEM preloads,
@@ -270,6 +270,6 @@ The host, scripts, launcher and documents are **GPL-3.0-only** (`LICENSE`).
 The vendored Hashi components are GPL-3.0, as upstream Hashi now is
 (`third_party/hashi/LICENSE`), the DejaVu font its own licence
 (`third_party/fonts/`). Nimbus Lifter (pinned Kit 07 commit), Eye of
-Providence (0.1.4 release) and the game disc are not bundled and stay under
+Providence (0.1.6 release) and the game disc are not bundled and stay under
 their own terms. Exact revisions, digests and borrowed components are in
 `PROVENANCE.md`.
