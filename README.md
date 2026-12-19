@@ -56,7 +56,7 @@ sudo apt-get install build-essential git cmake ninja-build clang-20 python3 pyth
 ## Quick start
 
 ```sh
-# 1. Once: download Eye of Providence 0.1.4 (checksum pinned), build the host,
+# 1. Once: download Eye of Providence 0.1.5 (checksum pinned), build the host,
 #    unpack and check your disc, lift and compile the game (all into ../work).
 scripts/setup.sh "/path/to/your/Falsebound Kingdom disc or archive"
 
@@ -256,8 +256,10 @@ A timed bring-up, streamed live, timer from 17:24:19 CST on 2026-12-18.
 
 ## Changes made to Eye of Providence
 
-None made for this port. It runs on the unmodified Eye of Providence 0.1.4
-release. Its EFB depth peek (new in 0.1.3) answers the game's `GXPeekZ`
+None made for this port. It runs on the unmodified Eye of Providence 0.1.5
+release (the play above was on 0.1.4; 0.1.5's one change, the CPU-written
+XFB, was made for the movie ports, and this game's boot was checked on it
+off screen: 2,281 frames, no flashed frame). Its EFB depth peek (new in 0.1.3) answers the game's `GXPeekZ`
 reads; `FBK_EFB_PEEK=0` turns it off. 0.1.4's changes (TMEM preloads,
 lighting with 0/0 attenuation) were made for the Harvest Moon and Super
 Mario Sunshine ports.

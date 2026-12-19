@@ -74,3 +74,4 @@
 - Not verified: the sound level (AX frames mixed, output not measured), any
   battle but the first, the Challenge mode, a controller, a clean-clone
   `setup.sh` run, Windows and Android.
+- 2026-12-19 02:35 Eye of Providence 0.1.5 (tag commit `2da1430`, the CPU-written XFB) pinned in `scripts/build_eop.sh`. This game's boot checked on the published 0.1.5 library off screen: no flashed frame.
