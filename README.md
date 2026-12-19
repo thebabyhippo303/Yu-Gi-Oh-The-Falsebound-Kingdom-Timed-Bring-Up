@@ -56,7 +56,7 @@ sudo apt-get install build-essential git cmake ninja-build clang-20 python3 pyth
 ## Quick start
 
 ```sh
-# 1. Once: download Eye of Providence 0.1.5 (checksum pinned), build the host,
+# 1. Once: download Eye of Providence 0.1.6 (checksum pinned), build the host,
 #    unpack and check your disc, lift and compile the game (all into ../work).
 scripts/setup.sh "/path/to/your/Falsebound Kingdom disc or archive"
 
