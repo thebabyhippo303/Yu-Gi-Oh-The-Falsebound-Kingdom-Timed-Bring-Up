@@ -18,10 +18,10 @@
 - 17:34 **first boot**: the opening movie, the title, New Game, Story, the hero
   (Yugi), the story scenes, the Team Maker, the War Campaign map. Sound
   microcode recognised as AX. 30 fps, 100% speed
-  (`docs/screenshots/first-boot-movie.png`).
+  (`docs/screenshots/02-opening-movie.png`).
 - 17:43 saving works (`SAVE SUCCESSFUL`, `GYFEA4-A.raw`); later
   `LOAD SUCCESSFUL` from the title.
-- 17:46 **first battle starts** (`docs/screenshots/first-battle.png`): Yugi's
+- 17:46 **first battle starts** (`docs/screenshots/10-battle-start.png`): Yugi's
   team (three monsters) against the wolf, forest arena.
 - 17:46 first loud stop at the first attack: REL module 99 linked at
   `0x8036DC80` has no lifted core. The battle-effect code lives in
@@ -35,8 +35,8 @@
   Guardian's Faerie Blade Slash and the wolf's Wild Sonic Storm all run
   natively from the lifted modules; the results screen (experience for Yugi
   and his three monsters), then back to the field map with the team awaiting
-  orders (`docs/screenshots/battle-critical.png`,
-  `docs/screenshots/first-battle-won.png`). No loud stop.
+  orders (`docs/screenshots/12-critical.png`,
+  `docs/screenshots/15-victory.png`). No loud stop.
 
 ## Open
 
