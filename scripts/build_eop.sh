@@ -13,7 +13,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${FBK_WORK:-$(dirname "$ROOT")/work}"
 EOP_VERSION=0.1.5
-EOP_TAG_COMMIT=c0dd6c3daf0f74c8ac731071de3ef3f93c670fcd
+EOP_TAG_COMMIT=2da143065a5fe389615094eb97d5617a9cc1cfd5
 EOP_TARBALL=eye-of-providence-$EOP_VERSION-linux-x86_64.tar.gz
 EOP_TARBALL_SHA256=25e930fcaac0cd09dd18a405098b247207b020d68d529d4ffcfffe65cc8c3f8c
 SO=libsagas_live_graphics.so
