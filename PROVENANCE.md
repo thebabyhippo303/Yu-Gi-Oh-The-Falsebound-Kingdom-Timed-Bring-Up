@@ -76,7 +76,7 @@ Everything in this repository is GPL-3.0-only unless a file says otherwise.
   are. That port's own provenance carries over with the files: it started
   from the Super Mario Sunshine port (https://github.com/thebabyhippo303/SMS-GC-TNRP-RT),
   which started from the [Beyblade VForce port](https://github.com/thebabyhippo303/Beyblade-GC-Ember1.1-Template)
-  (Hashi components under MIT in `third_party/hashi`, the DejaVu font for the
+  (Hashi components in `third_party/hashi`, the DejaVu font for the
   IPL ROM font, code adapted from the Nimbus host by the owner's permission,
   the VI interrupt rule following the public description of the GameCube
   VI). The AX frame work (`host/gc_ax.cpp`) comes with it.
@@ -99,3 +99,11 @@ Everything in this repository is GPL-3.0-only unless a file says otherwise.
   and the named result stay in the work folder.
 - Not used: the rights-reserved decompilation of this game and the port
   built on it.
+
+## Hashi
+
+`third_party/hashi` holds Hashi components (`gc-dev`: memory card, DTK, SRAM;
+`gc-cheats`). Upstream, https://github.com/thebabyhippo303/hashi-lib, is now
+licensed GPL-3.0 (its `LICENSE` at `5759a7031c9cbeef36b8af0333ca1bca4ca06981`,
+copied to `third_party/hashi/LICENSE`); its source files still carry the MIT SPDX
+header they had, as the copies here do.

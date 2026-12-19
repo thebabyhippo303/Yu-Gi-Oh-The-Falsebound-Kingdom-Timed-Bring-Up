@@ -215,7 +215,7 @@ stop. It passes 300 fields on the 0.1.4 release (and did on 0.1.3).
 | `scripts/fbkdisc.py` | Disc check, archive import, banner |
 | `scripts/gate.sh` | Source gate: EoP required, no FIFO or emulator path, no game data |
 | `tests/smoke.sh` | Headless boot with loud-stop check |
-| `third_party/hashi/` · `third_party/fonts/` | Vendored Hashi components (MIT), the DejaVu font for the IPL ROM font |
+| `third_party/hashi/` · `third_party/fonts/` | Vendored Hashi components (GPL-3.0), the DejaVu font for the IPL ROM font |
 | `docs/STATUS.md` | Timeline and open items |
 
 ## Timeline
@@ -267,8 +267,8 @@ Mario Sunshine ports.
 ## License and provenance
 
 The host, scripts, launcher and documents are **GPL-3.0-only** (`LICENSE`).
-The vendored Hashi components keep their MIT notice
-(`third_party/hashi/LICENSE-MIT.txt`), the DejaVu font its own licence
+The vendored Hashi components are GPL-3.0, as upstream Hashi now is
+(`third_party/hashi/LICENSE`), the DejaVu font its own licence
 (`third_party/fonts/`). Nimbus Lifter (pinned Kit 07 commit), Eye of
 Providence (0.1.4 release) and the game disc are not bundled and stay under
 their own terms. Exact revisions, digests and borrowed components are in

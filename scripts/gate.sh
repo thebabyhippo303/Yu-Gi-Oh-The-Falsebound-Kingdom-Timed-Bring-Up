@@ -14,6 +14,6 @@ grep -q -- '--eop is required' host/gc_host.cpp || { echo "gate: EoP-required ch
 # No game inputs or generated artefacts tracked in the tree.
 if git ls-files | grep -qiE '\.(iso|gcm|dol|raw)$|GYFEA4\.so'; then echo "gate: game data in tree" >&2; fail=1; fi
 [ -s LICENSE ] || { echo "gate: LICENSE missing" >&2; fail=1; }
-[ -f third_party/hashi/LICENSE-MIT.txt ] || { echo "gate: Hashi MIT notice missing" >&2; fail=1; }
+[ -f third_party/hashi/LICENSE ] || { echo "gate: Hashi license missing" >&2; fail=1; }
 [ "$fail" -eq 0 ] && echo "gate: PASS"
 exit "$fail"
