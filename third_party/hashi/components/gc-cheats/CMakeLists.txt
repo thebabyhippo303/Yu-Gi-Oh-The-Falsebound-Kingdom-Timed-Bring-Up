@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (c) 2026 The Nimbus Recompilation Project.
 #
 add_library(hashi_gc_cheats STATIC src/gc_cheats.c)

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-only
 // Copyright (c) 2026 The Nimbus Recompilation Project.
 //
 // RT-gcncrypt-0002: standard DES primitives written from NIST FIPS 46-3.
