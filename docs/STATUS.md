@@ -29,3 +29,24 @@
   stop: five modules linked at once, one per fighter, each in its own 32 KiB
   heap slot (`lift/rel-slots.tsv`).
 - 17:53 relift with those five (module, slot) pairs.
+- 18:02 core `ab4451e3…` with the five battle modules at their slots.
+- 18:07:24 **first battle won**, 43 minutes 0 seconds after the start: Kuriboh's
+  Needle Sprinkler, Feral Imp's Shadow Claw (a critical for 208), Celtic
+  Guardian's Faerie Blade Slash and the wolf's Wild Sonic Storm all run
+  natively from the lifted modules; the results screen (experience for Yugi
+  and his three monsters), then back to the field map with the team awaiting
+  orders (`docs/screenshots/battle-critical.png`,
+  `docs/screenshots/first-battle-won.png`). No loud stop.
+
+## Open
+
+- Other battles link other modules, or these at other slots: the host stops
+  and names each (module, address) pair; add it to `lift/rel-slots.tsv` and
+  relift. Lifting every module at every slot is the complete answer but slow
+  with the lifter's one-image-at-a-time order (~14 s each).
+- Performance: some attack effects are CPU-bound on the laptop (Needle
+  Sprinkler's particles: 13.9 fps, 77% speed, CPU 99%); 30 fps at 100% speed
+  everywhere else.
+- Not verified: sound on the stream (AX microcode recognised, level not
+  measured), any battle but the first, the Challenge mode, the launcher, a
+  release build.

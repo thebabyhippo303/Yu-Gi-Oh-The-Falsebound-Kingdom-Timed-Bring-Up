@@ -11,7 +11,7 @@ starts from the retail disc and our own open tools only.
 
 ## Status
 
-**Bring-up, started 2026-12-18 17:24.** `docs/STATUS.md` has the exact state.
+**First battle won natively, 43 minutes after the start (2026-12-18, 17:24 to 18:07).** `docs/STATUS.md` has the exact state.
 
 - Disc intake: `GYFEA4`, `main.dol` SHA-256 `f46abfde…7f6bcb`, entry
   `0x80003140`, one main program and no REL modules; text `0x80005BA0`,
