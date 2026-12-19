@@ -2378,7 +2378,7 @@ u64 ext_read(NimbusCPU* cpu, u32 addr, u8 size) {
     if ((addr & 0xFF000000u) == 0xC8000000u) {
         // EFB peek through the EFB window. Depth (GXPeekZ, bit 22): Eye of
         // Providence's latest depth snapshot (one frame old) when it has one
-        // (0.1.3+); Yu-Gi-Oh! The Falsebound Kingdom's TSunModel reads the depth under the
+        // (0.1.3+); Super Mario Sunshine's TSunModel reads the depth under the
         // sun this way for its glare. The answer comes from the renderer, so
         // it is not deterministic: FBK_EFB_PEEK=0 answers 0 as the Nimbus host
         // does (exact replays). Colour (GXPeekARGB) and no snapshot yet: 0.
@@ -3393,7 +3393,7 @@ size_t core_for_pc(Machine& m, u32 pc) {
                 return false;
             };
             if (here) {
-                // A module the game links at more than one address (Falsebound Kingdom's wlp1 moves with the heap) has one
+                // A module the game links at more than one address (Harvest Moon's wlp1 moves with the heap) has one
                 // lifted core per address: the one lifted for where it is linked now runs.
                 const Core* other = nullptr;
                 for (size_t k = 1; k < m.cores.size(); ++k) {

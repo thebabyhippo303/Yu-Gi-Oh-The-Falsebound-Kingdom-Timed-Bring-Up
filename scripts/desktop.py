@@ -53,7 +53,7 @@ def main():
         icon_path = WORK / "icon.png"
         square_icon(disc, icon_path)
         icon = str(icon_path)
-    entry = dest / "harvest-moon-awl-tnrp.desktop"
+    entry = dest / "yugioh-falsebound-kingdom-tnrp.desktop"
     entry.write_text(
         "[Desktop Entry]\n"
         "Type=Application\n"

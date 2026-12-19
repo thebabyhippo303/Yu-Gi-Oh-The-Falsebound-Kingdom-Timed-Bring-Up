@@ -6,6 +6,9 @@
 # missing lifted function) fails here with the stop line.
 #
 #   tests/smoke.sh CORE.so DISC.iso EOP.so [FRAMES]
+#
+# The battle-effect REL modules lifted into the core are passed the way
+# scripts/run.sh passes them (from ../work/rel-images.txt, FBK_WORK overrides).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,11 +25,14 @@ if [ -z "${DISPLAY:-}" ]; then
   exit 1
 fi
 
+WORK="${FBK_WORK:-$(dirname "$PWD")/work}"
+REL_IMAGES=()
+[ -f "$WORK/rel-images.txt" ] && while read -r spec; do REL_IMAGES+=(--rel-image "$spec"); done < "$WORK/rel-images.txt"
+
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
 timeout 180 ./build/fbk-gc \
-  --core "$CORE" --disc "$DISC" --eop "$EOP_LIB" \
-  --idle 0x80348814:-22976 \
+  --core "$CORE" "${REL_IMAGES[@]}" --disc "$DISC" --eop "$EOP_LIB" \
   --eop-dir "$PWD/smoke-out/eop" \
   --save-dir "$PWD/smoke-out/saves" \
   --frames "$FRAMES" --uncapped --seconds 150 \

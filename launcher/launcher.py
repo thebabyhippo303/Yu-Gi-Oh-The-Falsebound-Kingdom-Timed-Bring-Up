@@ -29,25 +29,27 @@ import fbkdisc  # noqa: E402
 
 SETTINGS = WORK / "launcher-settings.json"
 EOP_USER = WORK / "eop" / "user"
-REPO_URL = "https://github.com/thebabyhippo303/Harvest-Moon-AWL-GC-RECOMP"
+REPO_URL = "https://github.com/thebabyhippo303/Yu-Gi-Oh-The-Falsebound-Kingdom-Timed-Bring-Up"
 DEFAULTS = {"disc": "", "scale": 2, "fullscreen": False, "vsync": False, "overlay": True, "volume": 100}
 SCALES = [(1, "1x  640 x 480 (original)"), (2, "2x  1280 x 960"), (3, "3x  1920 x 1440"),
           (4, "4x  2560 x 1920"), (5, "5x  3200 x 2400"), (6, "6x  3840 x 2880")]
 CONTROLS = [
     ("Keyboard", "GameCube"),
-    ("Arrow keys", "Control stick"),
-    ("X", "A  (jump)"),
-    ("Z", "B  (dive, talk, pick up)"),
-    ("C / S", "X / Y  (switch nozzle / look around)"),
-    ("D", "Z  (map)"),
-    ("Q / W", "L / R  (camera / FLUDD spray)"),
-    ("Return", "Start  (pause)"),
-    ("F1", "Renderer menu: video, audio, controls, saves"),
+    ("Arrow keys", "Control stick  (move the cursor, choose)"),
+    ("X", "A  (confirm, command, attack)"),
+    ("Z", "B  (cancel, back)"),
+    ("C / S", "X / Y  (item / info)"),
+    ("D", "Z  (save on the campaign map, icon mode)"),
+    ("Q / W", "L / R  (escape / defend in battle)"),
+    ("I / J / K / L", "C-stick  (camera)"),
+    ("T / F / G / H", "D-pad"),
+    ("Return", "Start  (start battle, skip)"),
+    ("F1 / Escape", "Renderer menu: video, audio, controls, saves"),
     ("F3", "Performance overlay"),
     ("F11", "Full screen"),
 ]
-LAUNCH_TIP = ("R sprays with FLUDD: an analog trigger sprays as hard as it is pressed. "
-              "A controller works too.")
+LAUNCH_TIP = ("On the campaign map, Start begins the battle and Z saves to the memory card. In battle, A attacks "
+              "with the highlighted monster. A controller works too.")
 
 
 def load_settings():
@@ -137,7 +139,7 @@ def status(settings):
         "disc": (disc_ok, disc_msg),
         "renderer": (eop is not None, renderer_name(eop) if eop else "Eye of Providence not installed (Set up)"),
         "host": (host.is_file(), "built" if host.is_file() else "not built (Set up)"),
-        "game": (core is not None, ("lifted: one core (main.dol)" if lift_optimization() == "O2"
+        "game": (core is not None, ("lifted: one core (main.dol and its battle modules)" if lift_optimization() == "O2"
                                     else f"lifted at -{lift_optimization() or 'O?'}, a slow build: remove work/ppc, then Set up"
                                     ) if core else
                  "an older lift: remove work/ppc, then Set up"
