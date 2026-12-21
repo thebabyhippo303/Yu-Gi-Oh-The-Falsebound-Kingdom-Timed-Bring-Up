@@ -6,7 +6,7 @@ Target amd64-unicode
 RequestExecutionLevel user
 ManifestDPIAware true
 CRCCheck force
-SetCompressor /FINAL zlib
+SetCompressor /SOLID /FINAL lzma
 Name "Yu-Gi-Oh! The Falsebound Kingdom"
 Caption "Yu-Gi-Oh! The Falsebound Kingdom  /  The Nimbus Recompilation Project"
 BrandingText "TNRP  /  GameCube"
