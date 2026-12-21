@@ -369,6 +369,8 @@ def main(argv):
         objcopy_bin = find_tool(cc, "objcopy")
 
     opt = os.environ.get("FBK_OPT") or "O3"
+    rel_opt = os.environ.get("FBK_REL_OPT") or opt
+    icf_mode = os.environ.get("FBK_ICF", "safe" if not coff_pe else "").strip().lower()
     use_fastmem = os.environ.get("FBK_FASTMEM", "0") != "0"
     use_psfast = os.environ.get("FBK_PSFAST", "1") != "0"
     use_split_cold = (not coff_pe) and (os.environ.get("FBK_SPLIT_COLD", "1") != "0")
@@ -395,9 +397,10 @@ def main(argv):
     obj_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        def build_flags(raw_flags, allow_lto=True):
+        def build_flags(raw_flags, allow_lto=True, opt_level=None):
+            o = opt_level or opt
             flt = [f for f in raw_flags if not (coff_pe and f == "-fPIC") and not (use_fastmem and f == "-DNIMBUS_NO_FASTMEM")]
-            flt += ["-Ifuncs", f"-{opt}"]
+            flt += ["-Ifuncs", f"-{o}"]
             if march:
                 flt += [f"-march={march}"]
             if not coff_pe:
@@ -449,8 +452,8 @@ def main(argv):
             )
             if img.get("relocatable_base"):
                 rel_pic.apply(staged_img, int(img["relocatable_base"], 0))
-            bid = stamp(img_src, staged_img, optimization=opt, psfast=use_psfast, fastmem=use_fastmem)
-            img_flags = build_flags(img_plan["flags"], allow_lto=rel_lto)
+            bid = stamp(img_src, staged_img, optimization=rel_opt, psfast=use_psfast, fastmem=use_fastmem)
+            img_flags = build_flags(img_plan["flags"], allow_lto=rel_lto, opt_level=rel_opt)
             img_objs = compile_units(cc, staged_img, img_plan["units"], img_flags, obj_dir / prefix, 1,
                                      coff_pe=coff_pe, include_roundeven=False)
             if rel_lto:
@@ -505,10 +508,12 @@ def main(argv):
             link_cmd += ["-Wl,-z,defs", "-Wl,-Bsymbolic-functions"]
             if emit_relocs:
                 link_cmd += ["-Wl,--emit-relocs"]
-            if (use_split_cold or lto_mode in ("thin", "full")) and lld:
+            if (use_split_cold or lto_mode in ("thin", "full") or icf_mode in ("safe", "all")) and lld:
                 link_cmd.extend([f"--ld-path={lld}"])
                 if use_split_cold:
                     link_cmd.extend(["-Wl,-z,keep-text-section-prefix"])
+                if icf_mode in ("safe", "all"):
+                    link_cmd.extend([f"-Wl,--icf={icf_mode}"])
             link_cmd += ["-o", str(candidate), f"@{rsp}", "-lm"]
         print(f"make_core: linking {candidate.name} ({len(objs)} object files)...", flush=True)
         subprocess.run(link_cmd, check=True)
