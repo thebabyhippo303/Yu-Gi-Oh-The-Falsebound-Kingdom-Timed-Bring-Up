@@ -37,7 +37,8 @@ public class LauncherActivity extends Activity {
 
     SharedPreferences prefs;
     TextView discRow, coreRow, rendererRow, packRow, note;
-    boolean replaying;
+    boolean replaying, resumed;
+    Runnable pendingLaunch;
     Button play, replay, chooseDisc, chooseCore, packButton;
     boolean busy;
     boolean started;   // a game was started from here: the note says how it ended
@@ -103,6 +104,7 @@ public class LauncherActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
         if (started) {
             started = false;
             if (Paths.recordSessions(this) && !replaying) {
@@ -122,6 +124,26 @@ public class LauncherActivity extends Activity {
             }
         }
         refresh();
+    }
+
+    @Override protected void onPause() {
+        resumed = false;
+        pendingLaunch = null;
+        super.onPause();
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) launchWhenReady();
+    }
+
+    // Disc verification can finish before the session chooser gives focus back.
+    // Consume the requested launch once, and never start it from the background.
+    void launchWhenReady() {
+        if (pendingLaunch == null || !resumed || !hasWindowFocus()) return;
+        Runnable launch = pendingLaunch;
+        pendingLaunch = null;
+        launch.run();
     }
 
     String game() { return GAME_ID; }
@@ -303,7 +325,10 @@ public class LauncherActivity extends Activity {
                             .putString("discid." + checked, checked).apply();
                 }
                 finishCheck(TITLE + " disc verified.");
-                if (after != null && hasWindowFocus() && checked.equals(game())) after.run();
+                if (after != null && resumed && checked.equals(game())) {
+                    pendingLaunch = after;
+                    launchWhenReady();
+                }
             });
         }, "check-disc").start();
     }
