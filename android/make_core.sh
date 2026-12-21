@@ -3,6 +3,8 @@
 # Cross-compile GYFEA4 and its battle modules with the desktop lift and Android NDK r29.
 #   ANDROID_NDK=/path/to/android-ndk-r29 android/make_core.sh /path/to/game.iso
 # FBK_REL_OPT overrides FBK_OPT for battle modules only (e.g. Os). FBK_ICF accepts none, safe or all.
+# FBK_PGO_MAIN_ONLY=1 trains only main.dol. FBK_REL_LTO=1 opts RELs in to link-time optimization.
+# FBK_PREPARE_RELS=1 prepares reusable module objects without linking a core. FBK_REL_CACHE=0 disables reuse.
 # All Android products are kept out of the portable source and desktop output.
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -85,6 +87,12 @@ pgo_use = sys.argv[16].strip()
 lto_mode = sys.argv[17].strip().lower()
 emit_relocs = sys.argv[18] != "0"
 out_name = sys.argv[19].strip()
+rel_pgo = bool(pgo_gen or pgo_use) and os.environ.get("FBK_PGO_MAIN_ONLY") != "1"
+rel_lto = lto_mode in ("thin", "full") and os.environ.get("FBK_REL_LTO") == "1"
+use_cache = not (rel_lto or rel_pgo) and os.environ.get("FBK_REL_CACHE") != "0"
+prepare_only = os.environ.get("FBK_PREPARE_RELS") == "1"
+if prepare_only and not use_cache:
+    raise SystemExit("FBK_PREPARE_RELS needs cacheable modules without profile or LTO flags")
 if pgo_gen and pgo_use:
     raise SystemExit("android/make_core.sh: FBK_PGO_GEN and FBK_PGO_USE are mutually exclusive")
 if pgo_use and not Path(pgo_use).is_file():
@@ -104,6 +112,14 @@ src_dir = ppc_dir / "source"
 plan = json.loads((src_dir / "build.json").read_text())
 
 
+# The stamp covers all staged C and headers. Also bind the exact unit list,
+# flags, target, NDK identity and object joining rules, and recheck file bytes.
+tool_id = (Path(cc).name, subprocess.check_output([cc, "--version"], text=True),
+           hashlib.sha256((repo_root / "android/make_core.sh").read_bytes()).hexdigest(),
+           hashlib.sha256((repo_root / "scripts/make_core.py").read_bytes()).hexdigest())
+cache_dir = out_dir / "rel-cache"
+
+
 def compile_tree(tree_src: Path, tree_plan: dict, stage_dir: Path, obj_sub: Path, label: str, canon_base=None):
     croot, stats = psfast_mod.stage_tree(
         tree_src, stage_dir, split_cold=use_split_cold, enable_psfast=use_psfast
@@ -116,16 +132,26 @@ def compile_tree(tree_src: Path, tree_plan: dict, stage_dir: Path, obj_sub: Path
     flags = [*base_flags, "-Ifuncs", "-" + level, "-fno-semantic-interposition", "-ffunction-sections"]
     if use_fastmem:
         flags += ["-DNIMBUS_FM_NAKED_A64", "-DNIMBUS_FM_PRESERVE_STORE"]
-    if pgo_gen:
-        flags += [f"-fprofile-generate={pgo_gen}"]
-    elif pgo_use:
-        flags += [f"-fprofile-use={pgo_use}"]
-    if lto_mode in ("thin", "full"):
+    if canon_base is None or rel_pgo:
+        if pgo_gen:
+            flags += [f"-fprofile-generate={pgo_gen}"]
+        elif pgo_use:
+            flags += [f"-fprofile-use={pgo_use}"]
+    if lto_mode in ("thin", "full") and (canon_base is None or rel_lto):
         flags += ["-flto=thin" if lto_mode == "thin" else "-flto"]
 
+    cache = None
+    if canon_base is not None and use_cache:
+        recipe = (tool_id, label, build_id, flags, tree_plan["units"])
+        key = hashlib.sha256(json.dumps(recipe).encode()).hexdigest()
+        cache = cache_dir / key
+        obj = cache / "image.o"
+        if obj.is_file() and (cache / "sha256").is_file():
+            if hashlib.sha256(obj.read_bytes()).hexdigest() == (cache / "sha256").read_text().strip():
+                return None, stats, build_id, cache
     objects = compile_units(cc, croot, tree_plan["units"], flags, obj_sub,
                             jobs if canon_base is None else 1, coff_pe=False, include_roundeven=False)
-    return objects, stats, build_id
+    return objects, stats, build_id, cache
 
 
 t0 = time.monotonic()
@@ -135,9 +161,12 @@ build_ids = {}
 stamp = kami.image_stamper(out_dir.parents[1])
 with tempfile.TemporaryDirectory(dir=out_dir, prefix=".obj-") as tmp:
     tmp_path = Path(tmp)
-    print(f"  ARM64 main: {len(plan['units'])} units", flush=True)
-    objects, st_main, build_ids["main"] = compile_tree(src_dir, plan, tmp_path / "src_main", tmp_path / "obj_main", "main")
-    ps_summary["main"] = st_main
+    objects = []
+    if not prepare_only:
+        print(f"  ARM64 main: {len(plan['units'])} units", flush=True)
+        objects, st_main, build_ids["main"], _ = compile_tree(
+            src_dir, plan, tmp_path / "src_main", tmp_path / "obj_main", "main")
+        ps_summary["main"] = st_main
     exports = list(plan.get("exports", [])) + ["nimbus_core_build_id_v1"]
     if src_uses_direct_gx(src_dir) and "nimbus_gx_stream" not in exports:
         exports.append("nimbus_gx_stream")
@@ -150,26 +179,38 @@ with tempfile.TemporaryDirectory(dir=out_dir, prefix=".obj-") as tmp:
         prefix = img["prefix"]
         img_src = ppc_dir / img["source"]
         img_plan = json.loads((img_src / "build.json").read_text())
-        parts, stats, build_id = compile_tree(
+        parts, stats, build_id, cache = compile_tree(
             img_src, img_plan, tmp_path / f"src_{prefix}", tmp_path / f"obj_{prefix}", prefix,
             int(img["relocatable_base"], 0))
-        joined = tmp_path / f"{prefix}image.o"
-        rel_r = ["-r", "-nostdlib"]
-        if lto_mode in ("thin", "full"):
-            rel_r.append("-flto=thin" if lto_mode == "thin" else "-flto")
-        if pgo_use:
-            rel_r.append(f"-fprofile-use={pgo_use}")
-        subprocess.run([cc, *rel_r, "-o", str(joined), *map(str, parts)], check=True)
-        prefix_image_objects(nm, objcopy, [joined], prefix, tmp_path)
+        if parts is None:
+            joined = cache / "image.o"
+        else:
+            joined = tmp_path / f"{prefix}image.o"
+            rel_r = ["-r", "-nostdlib"]
+            if rel_lto:
+                rel_r.append("-flto=thin" if lto_mode == "thin" else "-flto")
+            if rel_pgo and pgo_use:
+                rel_r.append(f"-fprofile-use={pgo_use}")
+            subprocess.run([cc, *rel_r, "-o", str(joined), *map(str, parts)], check=True)
+            prefix_image_objects(nm, objcopy, [joined], prefix, tmp_path)
+            if cache is not None:
+                cache.mkdir(parents=True, exist_ok=True)
+                digest = tmp_path / f"{prefix}image.sha256"
+                digest.write_text(hashlib.sha256(joined.read_bytes()).hexdigest())
+                os.replace(joined, cache / "image.o")
+                os.replace(digest, cache / "sha256")
+                joined = cache / "image.o"
         required = list(img_plan.get("exports", [])) + ["nimbus_core_build_id_v1", "nimbus_rel_delta"]
         if src_uses_direct_gx(img_src):
             required.append("nimbus_gx_stream")
-        return prefix, joined, stats, build_id, len(parts), [prefix + name for name in required]
+        return prefix, joined, stats, build_id, len(img_plan["units"]), [prefix + name for name in required], parts is None
 
+    cache_hits = 0
     images = res["images"]
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
         for i, result in enumerate(pool.map(compile_image, images), 1):
-            prefix, joined, stats, build_id, count, required = result
+            prefix, joined, stats, build_id, count, required, cached = result
+            cache_hits += int(cached)
             ps_summary[prefix] = stats
             build_ids[prefix] = build_id
             total_units += count
@@ -177,6 +218,10 @@ with tempfile.TemporaryDirectory(dir=out_dir, prefix=".obj-") as tmp:
             exports.extend(required)
             if i % 25 == 0 or i == len(images):
                 print(f"  ARM64 battle modules: {i}/{len(images)}", flush=True)
+
+    print(f"  Reused {cache_hits}/{len(images)} verified battle objects", flush=True)
+    if prepare_only:
+        raise SystemExit(0)
 
     raw_so = tmp_path / f"{game}.so"
     link_flags = ["-shared", "-Wl,-z,defs", "-Wl,-Bsymbolic-functions", "-Wl,-z,max-page-size=16384"]
@@ -232,6 +277,9 @@ meta = {
     "optimization": opt,
     "rel_optimization": rel_opt,
     "icf": icf,
+    "rel_cache_hits": cache_hits,
+    "rel_pgo": rel_pgo,
+    "rel_lto": rel_lto,
     "fastmem": use_fastmem,
     "psfast": ps_summary if use_psfast else False,
     "split_cold": use_split_cold,
