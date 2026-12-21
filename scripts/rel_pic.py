@@ -22,6 +22,10 @@ def apply(staged_dir, canon_base=DEFAULT_CANON_BASE):
     if (canon_base & 0xFFFF) != 0:
         raise ValueError(f"canon_base must be 64 KiB aligned, got 0x{canon_base:08X}")
     hi = f"{(canon_base >> 16) & 0xFFFF:04X}"
+    hi_u16 = (canon_base >> 16) & 0xFFFF
+    hi_s16 = hi_u16 - 0x10000 if hi_u16 >= 0x8000 else hi_u16
+    lis_expr = f"((u32)(s32)({hi_s16}) << 16)"
+    lis_repl = f"({lis_expr} + nimbus_rel_delta)"
     base_lit = f"0x{canon_base:08X}u"
     pat = re.compile(rf"(?<![A-Za-z0-9_])0x{hi}[0-7][0-9A-Fa-f]{{3}}[uU]?\b", re.IGNORECASE)
     sw_norm = f"switch (((u32)(ctx->pc - ({base_lit} + nimbus_rel_delta)) < 0x8000u) ? (ctx->pc - nimbus_rel_delta) : ctx->pc)"
@@ -59,6 +63,11 @@ def apply(staged_dir, canon_base=DEFAULT_CANON_BASE):
                 if s.startswith("//") or s.startswith("case ") or s.startswith("#"):
                     out.append(line)
                     continue
+                if lis_expr in line:
+                    cnt = line.count(lis_expr)
+                    line = line.replace(lis_expr, lis_repl)
+                    rewrites += cnt
+                    changed = True
                 if f"0x{hi}".lower() in line.lower():
                     def repl(m):
                         nonlocal rewrites
