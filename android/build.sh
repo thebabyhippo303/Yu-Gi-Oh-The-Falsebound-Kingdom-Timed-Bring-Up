@@ -11,6 +11,7 @@
 #   FBK_SHADER_SEED=/path/to/initial_pipeline_cache.db   bundle verified Aurora ver=20 shader seed
 #   FBK_SHADER_SEED_SHA256=<64-hex>          verify shader seed digest
 #   FBK_RECORD_SESSIONS=1                    private RP5 PGO session-recorder build (default 0 for release)
+#   FBK_PROFILEABLE=1                        opt a private build in to Android shell profiling
 #   FBK_APK_OUT=/path/to/out.apk             override output APK path
 set -euo pipefail
 unset ZIP ZIPOPT UNZIP UNZIPOPT
@@ -170,11 +171,24 @@ ET.SubElement(r, "string", name="idle_spec").text = "" if idle_spec == "0" else 
 discs = ET.SubElement(r, "string-array", name="disc_digests")
 ET.SubElement(discs, "item").text = f"{GAME_ID}={DOL_SHA256}"
 ET.ElementTree(r).write(strings_out, encoding="utf-8")
+
+# Keep profiling opt-in and never mark the app debuggable. Always recreate the
+# manifest from source so a subsequent ordinary build cannot inherit the flag.
+original = root / "android/app/AndroidManifest.xml"
+manifest = strings_out.parents[2] / "AndroidManifest.xml"
+if os.environ.get("FBK_PROFILEABLE") == "1":
+    ns = "http://schemas.android.com/apk/res/android"
+    ET.register_namespace("android", ns)
+    doc = ET.parse(original)
+    ET.SubElement(doc.find("application"), "profileable", {f"{{{ns}}}shell": "true"})
+    doc.write(manifest, encoding="utf-8", xml_declaration=True)
+else:
+    shutil.copyfile(original, manifest)
 PY_INNER
 
 cp "$ROOT/android/app/icon.xml" "$RES/drawable/icon.xml"
 "$ANDROID_BUILD_TOOLS/aapt2" compile --dir "$RES" -o "$B/res.zip"
-"$ANDROID_BUILD_TOOLS/aapt2" link -o "$B/base.apk" -I "$ANDROID_JAR" --manifest "$ROOT/android/app/AndroidManifest.xml" \
+"$ANDROID_BUILD_TOOLS/aapt2" link -o "$B/base.apk" -I "$ANDROID_JAR" --manifest "$B/AndroidManifest.xml" \
   --java "$B/java" --auto-add-overlay "$B/res.zip" --min-sdk-version 30 --target-sdk-version 33
 SDLJ="$EOP/java"
 mapfile -d "" -t java_files < <(find "$ROOT/android/app/java" "$SDLJ" "$B/java" -name '*.java' -print0)
