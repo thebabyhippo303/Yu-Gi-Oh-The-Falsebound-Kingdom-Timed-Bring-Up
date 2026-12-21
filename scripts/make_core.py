@@ -399,12 +399,13 @@ def main(argv):
     obj_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        def build_flags(raw_flags, allow_lto=True, opt_level=None, allow_pgo=True):
+        def build_flags(raw_flags, allow_lto=True, opt_level=None, allow_pgo=True, march_override=None):
             o = opt_level or opt
+            m = march if march_override is None else march_override
             flt = [f for f in raw_flags if not (coff_pe and f == "-fPIC") and not (use_fastmem and f == "-DNIMBUS_NO_FASTMEM")]
             flt += ["-Ifuncs", f"-{o}"]
-            if march:
-                flt += [f"-march={march}"]
+            if m:
+                flt += [f"-march={m}"]
             if not coff_pe:
                 flt += ["-fno-semantic-interposition", "-ffunction-sections"]
             if use_fastmem:
@@ -444,9 +445,10 @@ def main(argv):
         images = res.get("images", [])
         rel_lto = (not coff_pe) and (lld is not None) and (lto_mode in ("thin", "full")) and rel_lto_flag
         rel_pgo = (not pgo_main_only)
+        rel_march = os.environ.get("FBK_REL_MARCH", "" if pgo_main_only else march).strip()
         cache_key_src = json.dumps({
             "cc": str(cc), "cc_mt": int(cc.stat().st_mtime), "coff_pe": coff_pe,
-            "rel_opt": rel_opt, "march": march, "fastmem": use_fastmem, "psfast": use_psfast,
+            "rel_opt": rel_opt, "march": rel_march, "fastmem": use_fastmem, "psfast": use_psfast,
             "split_cold": use_split_cold, "rel_lto": rel_lto,
             "pgo": ("gen:" + pgo_gen) if (rel_pgo and pgo_gen) else (("use:" + sha256_file(pgo_use)[:16]) if (rel_pgo and pgo_use) else "off"),
             "rel_pic_sha": sha256_file(ROOT / "scripts" / "rel_pic.py")[:16],
@@ -474,7 +476,7 @@ def main(argv):
             if img.get("relocatable_base"):
                 rel_pic.apply(staged_img, int(img["relocatable_base"], 0))
             bid = stamp(img_src, staged_img, optimization=rel_opt, psfast=use_psfast, fastmem=use_fastmem)
-            img_flags = build_flags(img_plan["flags"], allow_lto=rel_lto, opt_level=rel_opt, allow_pgo=rel_pgo)
+            img_flags = build_flags(img_plan["flags"], allow_lto=rel_lto, opt_level=rel_opt, allow_pgo=rel_pgo, march_override=rel_march)
             img_objs = compile_units(cc, staged_img, img_plan["units"], img_flags, obj_dir / prefix, 1,
                                      coff_pe=coff_pe, include_roundeven=False)
             if rel_lto:
