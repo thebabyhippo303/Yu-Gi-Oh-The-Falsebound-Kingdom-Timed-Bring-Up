@@ -29,6 +29,12 @@ public class GameActivity extends SDLActivity {
             String title = getIntent().getStringExtra("title");
             if (title != null) Os.setenv("NIMBUS_GAME_TITLE", title, true);
             Os.setenv("NIMBUS_GAME_ID", getIntent().getStringExtra("game"), true);
+            if (Paths.recordSessions(this) && Paths.validSession(getIntent().getStringExtra("replaySession"))
+                    && getIntent().getIntExtra("replayMode", 0) == 2) {
+                Os.setenv("KAMI_FRAME_LOG", new File(Paths.pgoDir(this), "replay-frames.tsv").getPath(), true);
+                Os.setenv("KAMI_TRACE_FIN", "1:100000", true);
+                Os.setenv("AURORA_TRACE_XFB", "1", true);
+            }
         } catch (Exception ignored) {
         }
         super.onCreate(state);
@@ -40,7 +46,9 @@ public class GameActivity extends SDLActivity {
         String game = getIntent().getStringExtra("game");
         File work = Paths.work(this);
         ArrayList<String> a = new ArrayList<>();
-        a.add("--log"); a.add(Paths.log(this).getPath());
+        String session = getIntent().getStringExtra("replaySession");
+        boolean replay = session != null && Paths.recordSessions(this) && Paths.validSession(session);
+        a.add("--log"); a.add(Paths.log(this, replay).getPath());
         try {
             disc = getContentResolver().openFileDescriptor(Uri.parse(getIntent().getStringExtra("disc")), "r");
         } catch (Exception e) {
@@ -74,8 +82,12 @@ public class GameActivity extends SDLActivity {
         if (pack != null && new File(pack).isDirectory()) {
             a.add("--texture-pack"); a.add(pack);
         }
-        a.add("--save-dir"); a.add(Paths.saves(this, game).getPath());
-        if (getIntent().getBooleanExtra("recordSession", false)) {
+        a.add("--save-dir"); a.add((replay ? Paths.dir(new File(work, "replay-saves"))
+                : Paths.saves(this, game)).getPath());
+        if (replay) {
+            a.add("--replay-session"); a.add(new File(Paths.pgoDir(this), session).getAbsolutePath());
+            if (getIntent().getIntExtra("replayMode", 0) == 1) a.add("--uncapped");
+        } else if (Paths.recordSessions(this) && getIntent().getBooleanExtra("recordSession", false)) {
             SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US);
             fmt.setTimeZone(TimeZone.getTimeZone("UTC"));
             File krec = new File(Paths.pgoDir(this), game + "-" + fmt.format(new Date()) + ".krec");

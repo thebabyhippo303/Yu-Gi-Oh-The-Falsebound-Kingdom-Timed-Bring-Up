@@ -37,7 +37,8 @@ public class LauncherActivity extends Activity {
 
     SharedPreferences prefs;
     TextView discRow, coreRow, rendererRow, packRow, note;
-    Button play, chooseDisc, chooseCore, packButton;
+    boolean replaying;
+    Button play, replay, chooseDisc, chooseCore, packButton;
     boolean busy;
     boolean started;   // a game was started from here: the note says how it ended
 
@@ -53,12 +54,15 @@ public class LauncherActivity extends Activity {
         titles.addView(text("GameCube   /   Native Port   /   Eye of Providence", 14, SUB, false));
         head.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         LinearLayout plays = column(0);
-        play = button("▶  PLAY", v -> start());
+        play = button("▶  PLAY", v -> start(null, 0));
         play.setTextSize(20);
         play.setPadding(40, 16, 40, 16);
         plays.addView(play);
-        if (Paths.recordSessions(this))
+        if (Paths.recordSessions(this)) {
             titles.addView(text("Training recording starts with PLAY", 14, ACCENT, true));
+            replay = button("REPLAY…", v -> chooseSession());
+            plays.addView(replay);
+        }
         head.addView(plays);
         root.addView(head);
 
@@ -101,7 +105,7 @@ public class LauncherActivity extends Activity {
         super.onResume();
         if (started) {
             started = false;
-            if (Paths.recordSessions(this)) {
+            if (Paths.recordSessions(this) && !replaying) {
                 try {
                     File cacheDb = new File(Paths.work(this), "eop/cache/pipeline_cache.db");
                     if (cacheDb.isFile()) {
@@ -112,7 +116,7 @@ public class LauncherActivity extends Activity {
             }
             String result = howItEnded();
             note.setText(result);
-            if (!"Game closed.".equals(result)) {
+            if (!"Game closed.".equals(result) && !result.startsWith("Replay complete")) {
                 new android.app.AlertDialog.Builder(this).setTitle("Session stopped")
                         .setMessage(result).setPositiveButton(android.R.string.ok, null).show();
             }
@@ -151,6 +155,7 @@ public class LauncherActivity extends Activity {
         rendererRow.setTextColor(GOOD);
         boolean ready = discOk && coreOk && !busy;
         play.setEnabled(ready);
+        if (replay != null) replay.setEnabled(ready);
         style(play, ready);
     }
 
@@ -344,14 +349,43 @@ public class LauncherActivity extends Activity {
         }
     }
 
-    void start() {
+    /** Private recorder builds use the same deterministic session player as the native host. */
+    void chooseSession() {
+        if (busy || !Paths.recordSessions(this)) return;
+        String[] names = Paths.pgoDir(this).list((dir, name) ->
+                Paths.validSession(name) && new File(dir, name).isFile());
+        if (names == null || names.length == 0) {
+            note.setText("Start a run with PLAY to record a session first.");
+            return;
+        }
+        java.util.Arrays.sort(names, java.util.Collections.reverseOrder());
+        new android.app.AlertDialog.Builder(this).setTitle("Recorded sessions · UTC")
+                .setItems(names, (dialog, index) -> new android.app.AlertDialog.Builder(this)
+                        .setTitle("Replay using the recorded memory card")
+                        .setItems(new String[]{"Normal speed", "Uncapped", "Trace display copies"},
+                                (choice, mode) -> start(names[index], mode))
+                        .setNegativeButton(android.R.string.cancel, null).show())
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    void start(String session, int mode) {
         if (busy || !play.isEnabled()) return;
         String g = game();
         String disc = prefs.getString("disc." + g, "");
         Intent i = new Intent(this, GameActivity.class);
         i.putExtra("game", g);
         i.putExtra("title", TITLE);
-        if (Paths.recordSessions(this)) i.putExtra("recordSession", true);
+        if (session != null) {
+            if (!Paths.recordSessions(this) || !Paths.validSession(session)
+                    || !new File(Paths.pgoDir(this), session).isFile()) {
+                note.setText("This recording is unavailable.");
+                return;
+            }
+            i.putExtra("replaySession", session);
+            i.putExtra("replayMode", mode);
+        } else if (Paths.recordSessions(this)) {
+            i.putExtra("recordSession", true);
+        }
         i.putExtra("disc", disc);
         File linked = linkedPack(g);
         if (linked != null) i.putExtra("texturePack", linked.getPath());
@@ -359,10 +393,11 @@ public class LauncherActivity extends Activity {
     }
 
     void launch(Intent i) {
-        Paths.log(this).delete();
+        replaying = i.hasExtra("replaySession");
+        Paths.log(this, replaying).delete();
         writePerformanceRows();
         started = true;
-        note.setText("Playing " + TITLE + "…");
+        note.setText((replaying ? "Replaying " : "Playing ") + TITLE + "…");
         startActivity(i);
     }
 
@@ -378,12 +413,18 @@ public class LauncherActivity extends Activity {
     /** How the last game ended, from its log: a loud stop, or "Game closed." */
     String howItEnded() {
         // Keep a long play session from loading the entire log into the launcher's UI thread.
-        try (RandomAccessFile log = new RandomAccessFile(Paths.log(this), "r")) {
+        try (RandomAccessFile log = new RandomAccessFile(Paths.log(this, replaying), "r")) {
             long size = log.length();
             byte[] tail = new byte[(int) Math.min(size, 65536)];
             log.seek(size - tail.length);
             log.readFully(tail);
             String[] lines = new String(tail, StandardCharsets.UTF_8).split("\\r?\\n");
+            if (replaying) {
+                final String prefix = "kami-gc: session replay complete ";
+                for (int i = lines.length - 1; i >= 0; --i) {
+                    if (lines[i].startsWith(prefix)) return "Replay complete " + lines[i].substring(prefix.length());
+                }
+            }
             for (int i = lines.length - 1; i >= 0; --i) {
                 String l = lines[i];
                 if (l.startsWith("crash: ")) return "The game stopped: " + l.substring(7);

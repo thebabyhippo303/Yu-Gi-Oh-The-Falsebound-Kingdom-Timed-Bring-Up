@@ -17,13 +17,17 @@ final class Paths {
         return new File(dir(new File(work(c), game + "/core")), game + ".so");
     }
     static File saves(Context c, String game) { return dir(new File(work(c), "saves/" + game)); }
-    static File log(Context c) {
+    static File log(Context c, boolean replay) {
         File ext = c.getExternalFilesDir("logs");
-        return new File(ext != null ? dir(ext) : dir(new File(work(c), "logs")), "last-run.log");
+        return new File(ext != null ? dir(ext) : dir(new File(work(c), "logs")), replay ? "last-replay.log" : "last-run.log");
     }
     static File pgoDir(Context c) {
         File ext = c.getExternalFilesDir("pgo");
         return ext != null ? dir(ext) : dir(new File(work(c), "pgo"));
+    }
+
+    static boolean validSession(String name) {
+        return name != null && name.matches("GYFEA4-[0-9]{8}-[0-9]{6}(-[0-9]{3})?[.]krec");
     }
 
     static File dir(File f) { f.mkdirs(); return f; }
