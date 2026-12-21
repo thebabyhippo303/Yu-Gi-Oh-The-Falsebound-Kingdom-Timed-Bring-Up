@@ -370,13 +370,15 @@ def main(argv):
 
     opt = os.environ.get("FBK_OPT") or "O3"
     rel_opt = os.environ.get("FBK_REL_OPT") or opt
-    icf_mode = os.environ.get("FBK_ICF", "safe" if not coff_pe else "").strip().lower()
+    icf_mode = os.environ.get("FBK_ICF", "all" if not coff_pe else "").strip().lower()
     use_fastmem = os.environ.get("FBK_FASTMEM", "0") != "0"
     use_psfast = os.environ.get("FBK_PSFAST", "1") != "0"
     use_split_cold = (not coff_pe) and (os.environ.get("FBK_SPLIT_COLD", "1") != "0")
     pgo_gen = os.environ.get("FBK_PGO_GEN", "").strip()
     pgo_use = os.environ.get("FBK_PGO_USE", "").strip()
+    pgo_main_only = os.environ.get("FBK_PGO_MAIN_ONLY", "0") != "0"
     lto_mode = os.environ.get("FBK_LTO", "").strip().lower()
+    rel_lto_flag = os.environ.get("FBK_REL_LTO", "0" if len(os.listdir(out / "images")) > 16 else "1") != "0" if (out / "images").is_dir() else True
     emit_relocs = (not coff_pe) and (os.environ.get("FBK_BOLT_EMIT_RELOCS", "0") != "0")
     march = os.environ.get("FBK_MARCH", "").strip()
     if pgo_gen and pgo_use:
@@ -397,7 +399,7 @@ def main(argv):
     obj_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        def build_flags(raw_flags, allow_lto=True, opt_level=None):
+        def build_flags(raw_flags, allow_lto=True, opt_level=None, allow_pgo=True):
             o = opt_level or opt
             flt = [f for f in raw_flags if not (coff_pe and f == "-fPIC") and not (use_fastmem and f == "-DNIMBUS_NO_FASTMEM")]
             flt += ["-Ifuncs", f"-{o}"]
@@ -407,10 +409,11 @@ def main(argv):
                 flt += ["-fno-semantic-interposition", "-ffunction-sections"]
             if use_fastmem:
                 flt += ["-DNIMBUS_FM_NAKED", "-DNIMBUS_FM_NAKED_PLAIN"]
-            if pgo_gen:
-                flt += [f"-fprofile-generate={pgo_gen}"]
-            elif pgo_use:
-                flt += [f"-fprofile-use={pgo_use}", "-Wno-profile-instr-out-of-date", "-Wno-profile-instr-unprofiled"]
+            if allow_pgo:
+                if pgo_gen:
+                    flt += [f"-fprofile-generate={pgo_gen}"]
+                elif pgo_use:
+                    flt += [f"-fprofile-use={pgo_use}", "-Wno-profile-instr-out-of-date", "-Wno-profile-instr-unprofiled"]
             if allow_lto and lto_mode in ("thin", "full"):
                 flt += ["-flto=thin" if lto_mode == "thin" else "-flto"]
             return flt
@@ -439,28 +442,46 @@ def main(argv):
                 lld = Path(found) if found else None
 
         images = res.get("images", [])
-        rel_lto = (not coff_pe) and (lld is not None) and (lto_mode in ("thin", "full"))
-        print(f"make_core: compiling {len(images)} REL images in parallel ({jobs} workers, lto={'on' if rel_lto else 'off'})...", flush=True)
+        rel_lto = (not coff_pe) and (lld is not None) and (lto_mode in ("thin", "full")) and rel_lto_flag
+        rel_pgo = (not pgo_main_only)
+        cache_key_src = json.dumps({
+            "cc": str(cc), "cc_mt": int(cc.stat().st_mtime), "coff_pe": coff_pe,
+            "rel_opt": rel_opt, "march": march, "fastmem": use_fastmem, "psfast": use_psfast,
+            "split_cold": use_split_cold, "rel_lto": rel_lto,
+            "pgo": ("gen:" + pgo_gen) if (rel_pgo and pgo_gen) else (("use:" + sha256_file(pgo_use)[:16]) if (rel_pgo and pgo_use) else "off"),
+            "rel_pic_sha": sha256_file(ROOT / "scripts" / "rel_pic.py")[:16],
+            "psfast_sha": sha256_file(ROOT / "scripts" / "psfast.py")[:16],
+        }, sort_keys=True)
+        rel_cache_dir = out / "rel-obj-cache" / hashlib.sha256(cache_key_src.encode()).hexdigest()[:16]
+        rel_cache_dir.mkdir(parents=True, exist_ok=True)
+        print(f"make_core: compiling {len(images)} REL images in parallel ({jobs} workers, opt=-{rel_opt}, lto={'on' if rel_lto else 'off'}, pgo={'on' if (rel_pgo and (pgo_gen or pgo_use)) else 'off'}, cache={rel_cache_dir.name})...", flush=True)
         t_rel = time.monotonic()
 
         def compile_one_rel(img):
             prefix = img["prefix"]
             img_src = out / img["source"]
             img_plan = json.loads((img_src / "build.json").read_text(encoding="utf-8"))
+            cdir = rel_cache_dir / prefix
+            meta_file = cdir / "meta.json"
+            if meta_file.is_file():
+                meta = json.loads(meta_file.read_text(encoding="utf-8"))
+                cached_objs = [cdir / name for name in meta["objs"]]
+                if all(p.is_file() for p in cached_objs):
+                    return prefix, meta["bid"], cached_objs, meta["exports"]
             staged_img, _ = psfast_mod.stage_tree(
                 img_src, obj_dir / f"src_{prefix}", split_cold=use_split_cold, enable_psfast=use_psfast
             )
             if img.get("relocatable_base"):
                 rel_pic.apply(staged_img, int(img["relocatable_base"], 0))
             bid = stamp(img_src, staged_img, optimization=rel_opt, psfast=use_psfast, fastmem=use_fastmem)
-            img_flags = build_flags(img_plan["flags"], allow_lto=rel_lto, opt_level=rel_opt)
+            img_flags = build_flags(img_plan["flags"], allow_lto=rel_lto, opt_level=rel_opt, allow_pgo=rel_pgo)
             img_objs = compile_units(cc, staged_img, img_plan["units"], img_flags, obj_dir / prefix, 1,
                                      coff_pe=coff_pe, include_roundeven=False)
             if rel_lto:
                 joined = obj_dir / f"{prefix}image.o"
                 rel_r = [str(cc), "-r", "-nostdlib", f"--ld-path={lld}",
                          "-flto=thin" if lto_mode == "thin" else "-flto"]
-                if pgo_use:
+                if rel_pgo and pgo_use:
                     rel_r.append(f"-fprofile-use={pgo_use}")
                 rel_r += ["-o", str(joined), *map(str, img_objs)]
                 subprocess.run(rel_r, check=True)
@@ -471,7 +492,17 @@ def main(argv):
                 ex.append(prefix + "nimbus_rel_delta")
             if src_uses_direct_gx(img_src):
                 ex.append(prefix + "nimbus_gx_stream")
-            return prefix, bid, img_objs, ex
+            tmp_cdir = rel_cache_dir / f".tmp-{prefix}-{os.getpid()}"
+            shutil.rmtree(tmp_cdir, ignore_errors=True)
+            tmp_cdir.mkdir(parents=True, exist_ok=True)
+            saved_names = []
+            for o in img_objs:
+                shutil.copy2(o, tmp_cdir / o.name)
+                saved_names.append(o.name)
+            (tmp_cdir / "meta.json").write_text(json.dumps({"bid": bid, "objs": saved_names, "exports": ex}), encoding="utf-8")
+            shutil.rmtree(cdir, ignore_errors=True)
+            tmp_cdir.replace(cdir)
+            return prefix, bid, [cdir / n for n in saved_names], ex
 
         rel_results = []
         done = 0
