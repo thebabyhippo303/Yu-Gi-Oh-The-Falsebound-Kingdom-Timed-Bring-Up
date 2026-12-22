@@ -1,0 +1,46 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Yu-Gi-Oh! The Falsebound Kingdom",
+  "wikidata": "Q2738310",
+  "system": "GameCube",
+  "type": "recomp",
+  "original": {
+    "region": "USA",
+    "serial": "GYFEA4"
+  },
+  "project": "Yu-Gi-Oh! The Falsebound Kingdom Recomp",
+  "status": "in-progress",
+  "targets": [
+    "Linux",
+    "Windows",
+    "Android"
+  ],
+  "toolchain": [
+    "Nimbus Lifter",
+    "Kami-No-Shinden",
+    "Eye of Providence"
+  ],
+  "approach": "Ahead-of-time PowerPC-to-C static recompilation (main.dol + 233 REL battle modules) with Eye of Providence Direct GX Vulkan renderer",
+  "maintainers": [
+    {
+      "name": "thebabyhippo303",
+      "link": "https://github.com/thebabyhippo303"
+    },
+    {
+      "name": "Animorph Allocations",
+      "link": "https://nimbusrecomp.org/"
+    }
+  ],
+  "links": [
+    {
+      "label": "Website",
+      "url": "https://nimbusrecomp.org/"
+    }
+  ],
+  "tags": [
+    "vulkan",
+    "direct-gx",
+    "bring-up"
+  ],
+  "notes": "Active bring-up on the TNRP stack. Title menu, War Campaign map, briefing, and first full monster battle verified live on Linux; multi-REL PGO and Windows/Android builds in progress. Bring your own USA disc."
+}
